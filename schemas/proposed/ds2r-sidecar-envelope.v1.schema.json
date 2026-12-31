@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydra21.local/ds2r/schemas/proposed/ds2r-sidecar-envelope.v1.schema.json",
+  "title": "DS2R Immutable DAG Sidecar Envelope (PROPOSED v0.1.0)",
+  "description": "Envelope imutável append-only em grafo acíclico direcionado (DAG) sem auto-hash, alinhado a DEC-DS2R-002 (Alt. B), DEC-DS2R-003 (Alt. B), DEC-DS2R-005 (Alt. C) e DEC-DS2R-007.A (Alt. A1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sidecar_id",
+    "sidecar_kind",
+    "append_only_revision",
+    "created_utc",
+    "dag_links",
+    "provenance",
+    "frequency_semantics",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ds2r.sidecar-envelope/v1-proposed"
+    },
+    "sidecar_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,127}$"
+    },
+    "sidecar_kind": {
+      "type": "string",
+      "enum": ["spectral_profile", "astrophysical_correction", "uncertainty_budget", "evidence_review"]
+    },
+    "append_only_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Número monotônico de revisão append-only; revisões anteriores nunca são sobrescritas."
+    },
+    "created_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dag_links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis_id", "analysis_manifest_sha256", "parent_sidecar_sha256"],
+      "description": "Referências criptográficas estritamente unidirecionais (sem auto-hash): analysis/1 nunca aponta para sidecars.",
+      "properties": {
+        "analysis_id": { "type": "string", "minLength": 1 },
+        "analysis_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent_sidecar_sha256": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ingestion_modality", "physical_origin", "ancestry_sha256"],
+      "description": "Separação ortogonal de proveniência conforme DEC-DS2R-002 (Alt. B).",
+      "properties": {
+        "ingestion_modality": {
+          "type": "string",
+          "enum": ["synthetic_generator", "file_iq", "rtlsdr", "sdr_other"]
+        },
+        "physical_origin": {
+          "type": "string",
+          "enum": ["synthetic", "laboratory_bench", "sky_observation", "unknown"]
+        },
+        "ancestry_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "frequency_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rf_center_frequency_hz",
+        "baseband_center_frequency_hz",
+        "lo_frequency_hz",
+        "null_reasons"
+      ],
+      "description": "Separação semântica de frequências e motivos explícitos para valores null conforme DEC-DS2R-007.A (Alt. A1).",
+      "properties": {
+        "rf_center_frequency_hz": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "baseband_center_frequency_hz": { "type": ["number", "null"] },
+        "lo_frequency_hz": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "null_reasons": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rf_center_frequency_hz": {
+              "type": "string",
+              "enum": ["unknown", "not_applicable", "not_provided", "unavailable"]
+            },
+            "baseband_center_frequency_hz": {
+              "type": "string",
+              "enum": ["unknown", "not_applicable", "not_provided", "unavailable"]
+            },
+            "lo_frequency_hz": {
+              "type": "string",
+              "enum": ["unknown", "not_applicable", "not_provided", "unavailable"]
+            }
+          }
+        }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "Conteúdo específico do sidecar_kind, validado pelo schema derivado correspondente."
+    }
+  }
+}

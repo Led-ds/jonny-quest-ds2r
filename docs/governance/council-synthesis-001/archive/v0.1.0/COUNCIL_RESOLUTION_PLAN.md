@@ -1,0 +1,25 @@
+# PLANO DE RESOLUÇÃO PRIORIZADO — `COUNCIL-SYNTHESIS-001`
+
+| Controle | Informação |
+| :--- | :--- |
+| **Identificador** | `COUNCIL-RESOLUTION-PLAN-001` |
+| **Versão** | `0.1.0` (consolidação documental preliminar) |
+| **Data** | `2026-12-31` |
+| **Autorização de Execução** | **NÃO AUTORIZADA** *(aguarda deliberação humana sobre `DEC-DS2R-001` a `DEC-DS2R-011`)* |
+
+> **Separação Obrigatória de Natureza do Trabalho:** Cada etapa abaixo classifica explicitamente as atividades em **(D) Trabalho Documental**, **(S) Experimento de Software** ou **(F) Experimento Físico**. Nenhuma etapa é executada automaticamente sem autorização humana prévia.
+
+---
+
+## Sequência Recomendada por Dependência e Prioridade
+
+| Ordem | Eixo Prioritário | Achados / Decisões | Natureza | Ações Recomendadas | Pré-requisito / Dependência | Fase Alvo |
+| :---: | :--- | :--- | :---: | :--- | :--- | :---: |
+| **1** | **Integridade e paridade das submissões** | `DS2R-FINDING-001`, `DS2R-FINDING-014` (`DEC-DS2R-001`) | **(D)** | Arquivar os pareceres verbatim integrais do Claude (`AIC-2026-001..020`) e do Gemini no repositório; apurar a entrega de `ADR-DS2R-008.md` ao Gemini e decidir sobre eventual rodada complementar focada em `ADR-DS2R-008.md`; atualizar a matriz consolidada com os achados `007..020`. | Deliberação humana sobre `DEC-DS2R-001`. | F0 |
+| **2** | **Proveniência e ancestralidade dos dados** | `DS2R-FINDING-002` (`DEC-DS2R-002`) | **(D)** → **(S)** | **(D)** Revisar `ADR-DS2R-007` e `DATA_PROVENANCE.md` separando modalidade de ingestão, origem física do sinal e ancestralidade por hash (impedindo promoção de replay sintético). **(S)** Somente após aprovação: testes contratuais verificando bloqueio de promoção sintética. | Etapa 1 + deliberação `DEC-DS2R-002`. | F0 / F3 |
+| **3** | **Governança documental e definição dos gates** | `DS2R-FINDING-003`, `DS2R-FINDING-004`, `DS2R-FINDING-013` (`DEC-DS2R-003`, `DEC-DS2R-004`) | **(D)** | Revisar marcadores `Decisão consolidada` em `MASTER_DOCUMENT.md`; formalizar a separação entre nível de evidência, resultado científico e ciclo de vida; especificar critérios verificáveis e metadados obrigatórios de `G-SCI-1..5`, `G-F6` e `is_scientifically_valid` em `ADR-DS2R-004` e `VALIDATION_GATES.md`. | Etapa 1 + deliberações `DEC-DS2R-003` e `DEC-DS2R-004`. | F0 |
+| **4** | **Contratos e interoperabilidade** | `DS2R-FINDING-005`, `DS2R-FINDING-007` (`DEC-DS2R-005`, `DEC-DS2R-007`) | **(D)** → **(S)** | **(D)** Deliberar sidecars versionados vs. `analysis/2` (com grafo acíclico de hashes sem autorreferência), semântica de frequências RF/LO/baseband e `null`, e estratégia de suporte a `cf32_le`/`rtlsdr` (`ADR-DS2R-002`). **(S)** Somente após Gate F0 e F2: testes de interoperabilidade multi-repositório. | Etapas 2–3 + deliberações `DEC-DS2R-005` e `DEC-DS2R-007`. | F0 / F3 |
+| **5** | **Metrologia e referenciais espectrais (`AUD-003`, `AUD-004`)** | `DS2R-FINDING-006`, `DS2R-FINDING-009`, `DS2R-FINDING-012` (`DEC-DS2R-006`, `DEC-DS2R-009`) | **(D)** → **(S)** | **(D)** Executar plano de investigação científica de `AUD-004` (frames `TOPO`/`GEO`/`BARY`/`LSRK`/`LSRD`, convenções de sinal, composição relativística vs. `SpectralCoord`, política offline IERS) e definir orçamento formal de incertezas/covariâncias e $\nu_0(\text{H I})$ canônica. **(S)** Validar em suíte numérica offline de referência (Astropy + casos analíticos relativísticos) na Fase F4. | Etapas 3–4 + deliberações `DEC-DS2R-006` e `DEC-DS2R-009`. | F0 / F4 |
+| **6** | **Arquitetura e fronteiras entre projetos (`AUD-005`)** | `DS2R-FINDING-008` (`DEC-DS2R-008`) | **(D)** → **(S)** | **(D)** Corrigir inversão de dependência em `COMPONENT_DIAGRAM.md` e definir fronteira de `ds2r-core` vs. `JobCoordinator`/SQLite (`ADR-DS2R-005` e `ADR-DS2R-003`). **(S)** Somente após aprovação de F0: implementação modular e testes de concorrência/isolamento em F2–F3. | Etapas 3–4 + deliberação `DEC-DS2R-008`. | F0 / F2–F3 |
+| **7** | **DSP e validação experimental** | `DS2R-FINDING-010` (`DEC-DS2R-010`) | **(D)** → **(S)** | **(D)** Definir perfis científicos realistas para H I galáctico (além de `16 kHz / N=256 / M=32`). **(S)** Executar ensaios sintéticos e de replay com perfis largos, linha de base realista, RFI e clipping controlado, revalidando o detector sem alterar critérios retroativamente. | Etapas 4–5 + deliberação `DEC-DS2R-010`. | F1 / F5 |
+| **8** | **Planejamento da primeira observação física de H I (e avaliação de OH)** | `DS2R-FINDING-011` (`DEC-DS2R-011`) | **(D)** → **(F)** | **(D)** Formalizar orçamento de enlace pela equação do radiômetro ($T_{\text{sys}}$, polarização, linearidade, estabilidade, RFI) e estratégia de calibração (avaliando limites de ON/OFF em H I galáctico vs. *frequency switching*). **(F)** Somente após Gate F5: caracterização de bancada SDR/front-end, homologação física (`G-F6`) e primeira campanha física controlada de H I; manter OH restrito a validação experimental futura (F7). | Etapas 5–7 + deliberação `DEC-DS2R-011` + hardware físico disponível. | F5–F7 |

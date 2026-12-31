@@ -1,0 +1,20 @@
+# Arquivos de sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Artefatos temporários e logs
+*.log
+*.tmp
+tmp/
+scratch/
+
+# Ambientes futuros (nenhum código executável nesta fase documental)
+.venv/
+__pycache__/
+target/
+build/

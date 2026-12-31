@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydra21.local/ds2r/schemas/proposed/spectral-transition.v1.schema.json",
+  "title": "DS2R SpectralTransition (PROPOSED v0.1.0)",
+  "description": "Proposta contratual F1 para registro de transição espectral nominal com rastreabilidade de fonte primária e incerteza (pendente DEC-DS2R-009).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "transition_id",
+    "species",
+    "quantum_transition",
+    "rest_frequency_hz",
+    "rest_frequency_uncertainty_hz",
+    "primary_source",
+    "verification_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ds2r.spectral-transition/v1-proposed"
+    },
+    "transition_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+    },
+    "species": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quantum_transition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rest_frequency_hz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "rest_frequency_uncertainty_hz": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Incerteza padrão da frequência de repouso em Hz, ou null quando ainda não verificada em fonte primária."
+    },
+    "primary_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalog_name", "reference", "accessed_utc"],
+      "properties": {
+        "catalog_name": { "type": "string", "minLength": 1 },
+        "reference": { "type": "string", "minLength": 1 },
+        "accessed_utc": { "type": ["string", "null"] }
+      }
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["VERIFIED_PRIMARY_SOURCE", "PENDING_PRIMARY_VERIFICATION"]
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

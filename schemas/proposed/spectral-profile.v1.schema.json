@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydra21.local/ds2r/schemas/proposed/spectral-profile.v1.schema.json",
+  "title": "DS2R SpectralProfile (PROPOSED v0.1.0)",
+  "description": "Proposta contratual F1 para perfis espectrais coordenados pelo DS2R (sem presumir capacidade física de hardware).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "display_name",
+    "profile_scope",
+    "transition_ids",
+    "target_velocity_frame",
+    "velocity_convention",
+    "experimental_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ds2r.spectral-profile/v1-proposed"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_scope": {
+      "type": "string",
+      "enum": ["SYNTHETIC_REGRESSION", "SCIENTIFIC_DESIGN_STUDY", "OBSERVATIONAL_CANDIDATE_FUTURE"]
+    },
+    "transition_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "target_velocity_frame": {
+      "type": "string",
+      "enum": ["TOPOCENTRIC_BASEBAND", "TOPOCENTRIC", "BARYCENTRIC", "LSRK", "LSRD"]
+    },
+    "velocity_convention": {
+      "type": "string",
+      "enum": ["NONE", "RADIO", "OPTICAL", "RELATIVISTIC"]
+    },
+    "expected_bandwidth_hz": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0
+    },
+    "experimental_status": {
+      "type": "string",
+      "enum": ["DRAFT_PROPOSAL", "REQUIRES_PROTOCOL_VALIDATION", "PENDING_PHYSICAL_HOMOLOGATION"]
+    }
+  }
+}
